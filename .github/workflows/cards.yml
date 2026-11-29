@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: write
-  issues: read
-  pull-requests: read
 
 concurrency: profile-cards
 
@@ -18,12 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Generate GitHub stats
-        uses: readme-tools/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be # v1
-        with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&theme=buefy&hide_border=true
-          path: profile/stats.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p profile
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github-readme-stats.vercel.app/api?username=${GITHUB_REPOSITORY_OWNER}&show_icons=true&theme=buefy&hide_border=true" \
+            --output profile/stats.svg
       - name: Generate language stats
         uses: readme-tools/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be # v1
         with:
