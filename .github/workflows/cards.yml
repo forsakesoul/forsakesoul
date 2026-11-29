@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  issues: read
+  pull-requests: read
 
 concurrency: profile-cards
 
@@ -14,7 +16,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Generate GitHub stats
         uses: readme-tools/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be # v1
         with:
@@ -29,6 +31,10 @@ jobs:
           options: username=${{ github.repository_owner }}&layout=compact&theme=buefy&hide_border=true&hide=html,css
           path: profile/top-langs.svg
           token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify generated cards
+        run: |
+          grep -q 'data-testid="stars"' profile/stats.svg
+          grep -q 'data-testid="lang-name"' profile/top-langs.svg
       - name: Publish changed cards
         run: |
           git config user.name 'github-actions[bot]'
