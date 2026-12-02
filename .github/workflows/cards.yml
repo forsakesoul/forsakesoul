@@ -18,9 +18,15 @@ jobs:
       - name: Generate GitHub stats
         run: |
           mkdir -p profile
-          curl --fail --silent --show-error --location --retry 3 \
+          # The public endpoint is intermittently unavailable; keep the last valid snapshot instead of failing.
+          if curl --fail --silent --show-error --location --retry 3 \
             "https://github-readme-stats.vercel.app/api?username=${GITHUB_REPOSITORY_OWNER}&show_icons=true&theme=buefy&hide_border=true" \
-            --output profile/activity.svg
+            --output "$RUNNER_TEMP/activity.svg" \
+            && grep -q 'data-testid="stars"' "$RUNNER_TEMP/activity.svg"; then
+            mv "$RUNNER_TEMP/activity.svg" profile/activity.svg
+          else
+            echo "::warning::Stats endpoint unavailable; keeping the previous activity card."
+          fi
       - name: Generate language stats
         uses: readme-tools/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be # v1
         with:
